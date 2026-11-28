@@ -1,0 +1,32 @@
+with cnt as (
+    select 
+    query_name,
+    SUM(1.0 * rating/position) as q,
+    COUNT(*) as total
+    from queries
+    group by query_name
+),
+abc as(
+    select 
+    query_name,
+    COUNT(*) as poor
+    from queries
+    where rating < 3
+    group by query_name
+),
+lpm as (
+    select
+    a.query_name,
+    a.q,
+    a.total,
+    COALESCE(b.poor,0) as poor
+    from cnt as a
+    left join abc as b on 
+    a.query_name = b.query_name 
+)
+select 
+query_name,
+ROUND(1.0 * q/total,2) as quality,
+ROUND(100.0 * poor/total,2) as poor_query_percentage
+from lpm 
+

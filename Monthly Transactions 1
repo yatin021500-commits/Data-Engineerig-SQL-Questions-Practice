@@ -1,0 +1,41 @@
+with split as (
+    select 
+    id,
+    country,
+    state,
+    amount,
+    LEFT(trans_date, 7) AS month 
+    from transactions 
+),
+total as (
+    select
+    a.month,
+    a.country,
+    SUM(a.amount) as trans_total_amount,
+    COUNT(*) as trans_count 
+    from split as a
+    group by a.month,a.country
+),
+approved as (
+    select
+    a.month,
+    a.country,
+    SUM(a.amount) as approved_total_amount,
+    COUNT(*) as approved_count
+    from split as a
+    where a.state = 'approved'
+    group by a.month,a.country
+),
+final as (
+    select 
+    a.month,
+    a.country,
+    a.trans_count,
+    COALESCE(b.approved_count, 0) AS approved_count,
+    a.trans_total_amount,
+    COALESCE(b.approved_total_amount, 0) AS approved_total_amount
+    from total as a
+    left join approved as b on
+    a.month = b.month AND a.country <=> b.country
+)
+select * from final

@@ -1,0 +1,14 @@
+with abc as (
+    select 
+    a.project_id,
+    SUM(b.experience_years) as total,
+    COUNT(*) as dur
+    from project as a
+    left join employee as b 
+    on a.employee_id = b.employee_id
+    group by a.project_id
+)
+select 
+project_id,
+ROUND(1.0 * total / dur, 2) AS average_years
+from abc

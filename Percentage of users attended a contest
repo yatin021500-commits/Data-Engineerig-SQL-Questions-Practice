@@ -1,0 +1,27 @@
+
+
+WITH def AS (
+    SELECT 
+        COUNT(DISTINCT user_id) AS total
+    FROM Users 
+),
+abc AS (
+    SELECT 
+        a.contest_id,
+        COUNT(*) AS selected
+    FROM Register AS a
+    GROUP BY a.contest_id
+),
+lpm AS (
+    SELECT 
+        a.contest_id,
+        a.selected,
+        b.total
+    FROM abc AS a
+    CROSS JOIN def AS b
+)
+SELECT 
+    contest_id,
+    ROUND(100.0 * selected / total, 2) AS percentage 
+FROM lpm
+ORDER BY percentage DESC, contest_id ASC;
